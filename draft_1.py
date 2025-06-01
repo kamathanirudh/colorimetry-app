@@ -19,10 +19,8 @@ from scipy.stats import linregress
 
 
 
-
-
-
 plt.rcParams.update({'font.size': 8}) 
+
 
 
 def detect_circles_yolo(image_path, rows, cols, api_key, model_id):
@@ -127,19 +125,19 @@ def detect_circles_yolo(image_path, rows, cols, api_key, model_id):
     ])
     #D65
     
-    '''sRGB D65 to D50 XYZ  0.4360747  0.3850649  0.1430804
+    ''' sRGB D65 to D50 XYZ  0.4360747  0.3850649  0.1430804
                             0.2225045  0.7168786  0.0606169
                             0.0139322  0.0971045  0.7141733
         
         
-        sRGB to D65 XYZ     0.4124564  0.3575761  0.1804375
+         sRGB to D65 XYZ     0.4124564  0.3575761  0.1804375
                             0.2126729  0.7151522  0.0721750
-                            0.0193339  0.1191920  0.9503041'''
+                            0.0193339  0.1191920  0.9503041
     
     
     
-    '''D65	95.047	100.000	108.883	~6500K (Daylight)
-        D50	96.421	100.000	82.519	~5000K (Warmer)'''
+         D65	95.047	100.000	108.883	~6500K (Daylight)
+         D50	96.421	100.000	82.519	~5000K (Warmer)    '''
     
     
     
@@ -491,52 +489,54 @@ def add_experiment_column(df2, total_experiments, cols_per_experiment):
 
     return df3
 
-# def prepare_correlation_analysis(df3, max_experiment_number):
-#     # Step 1: Filter by max experiment number
-#     df_filtered = df3[df3["Experiment"] <= max_experiment_number].copy()
+def prepare_correlation_analysis(df3, max_experiment_number):
+    # Step 1: Filter by max experiment number
+    df_filtered = df3[df3["Experiment"] <= max_experiment_number].copy()
 
-#     # Step 2: Group by 'Column Index' and calculate mean
-#     df4 = df_filtered.groupby("Column Index").mean(numeric_only=True).reset_index()
+    # Step 2: Group by 'Column Index' and calculate mean
+    df4 = df_filtered.groupby("Column Index").mean(numeric_only=True).reset_index()
 
-#     # Step 3: Drop 'Experiment' if it exists
-#     df4 = df4.drop(columns=["Experiment"], errors='ignore')
+    # Step 3: Drop 'Experiment' if it exists
+    df4 = df4.drop(columns=["Experiment"], errors='ignore')
 
-#     # Step 4: Compute correlation-related stats
-#     results = []
+    # Step 4: Compute correlation-related stats
+    results = []
 
-#     x = df4["Column Index"]
-#     x_mean = x.mean()
-#     x_var = x.var(ddof=0)
+    x = df4["Column Index"]
+    x_mean = x.mean()
+    x_var = x.var(ddof=0)
 
-#     for col in df4.columns:
-#         if col == "Column Index":
-#             continue
-#         y = df4[col]
-#         y_mean = y.mean()
-#         y_var = y.var(ddof=0)
-#         y_std = np.sqrt(y_var)
+    for col in df4.columns:
+        if col == "Column Index":
+            continue
+        y = df4[col]
+        y_mean = y.mean()
+        y_var = y.var(ddof=0)
+        y_std = np.sqrt(y_var)
 
-#         covariance = np.mean((x - x_mean) * (y - y_mean))
-#         correlation = covariance / (np.sqrt(x_var * y_var)) if x_var > 0 and y_var > 0 else np.nan
+        covariance = np.mean((x - x_mean) * (y - y_mean))
+        correlation = covariance / (np.sqrt(x_var * y_var)) if x_var > 0 and y_var > 0 else np.nan
 
-#         results.append({
-#             "Parameter": col,
-#             "Mean": y_mean,
-#             "Variance": y_var,
-#             "Std Dev": y_std,
-#             "Correlation Coefficient": correlation
-#         })
+        results.append({
+            "Parameter": col,
+            "Mean": y_mean,
+            "Variance": y_var,
+            "Std Dev": y_std,
+            "Correlation Coefficient": correlation
+        })
 
-#     # Step 5: Sort results by absolute correlation descending
-#     results_df = pd.DataFrame(results)
-#     results_df["Abs Correlation"] = results_df["Correlation Coefficient"].abs()
-#     results_df = results_df.sort_values(by="Abs Correlation", ascending=False).reset_index(drop=True)
-#     results_df["Rank"] = results_df.index + 1
+    # Step 5: Sort results by absolute correlation descending
+    results_df = pd.DataFrame(results)
+    results_df["Abs Correlation"] = results_df["Correlation Coefficient"].abs()
+    results_df = results_df.sort_values(by="Abs Correlation", ascending=False).reset_index(drop=True)
+    results_df["Rank"] = results_df.index + 1
 
-#     # Step 6: Extract ordered list of parameter names by correlation strength
-#     correlation_ranking = results_df["Parameter"].tolist()
+    # Step 6: Extract ordered list of parameter names by correlation strength
+    correlation_ranking = results_df["Parameter"].tolist()
 
-#     return df4, results_df.drop(columns=["Abs Correlation"]), correlation_ranking
+    return df4, results_df.drop(columns=["Abs Correlation"]), correlation_ranking
+
+
 def parameter_correlaton(df3):
     X = df3['Column Index'].values  # This is the concentration
 
@@ -689,32 +689,32 @@ def parameter_exponential_regression_evaluation(df3):
             metrics['BIC'].append(0)
 
     # Plot only valid R² > 0
-    num_plots = len(plots)
-    if num_plots > 0:
-        cols = 3
-        rows = math.ceil(num_plots / cols)
-        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
-        axes = axes.flatten()
+    # num_plots = len(plots)
+    # if num_plots > 0:
+    #     cols = 3
+    #     rows = math.ceil(num_plots / cols)
+    #     fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+    #     axes = axes.flatten()
 
-        for idx, (feature, X, y, y_pred, a, b, r2) in enumerate(plots):
-            ax = axes[idx]
-            sorted_idx = np.argsort(X)
-            ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
-            ax.plot(X[sorted_idx], y_pred[sorted_idx], color='blue',
-                    label=f'y={a:.2f}·e^({b:.2f}·x)\nR²={r2:.2f}')
-            ax.set_title(f'{feature} vs Column Index')
-            ax.set_xlabel(feature)
-            ax.set_ylabel('Column Index')
-            ax.legend()
-            ax.grid(True)
+    #     for idx, (feature, X, y, y_pred, a, b, r2) in enumerate(plots):
+    #         ax = axes[idx]
+    #         sorted_idx = np.argsort(X)
+    #         ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
+    #         ax.plot(X[sorted_idx], y_pred[sorted_idx], color='blue',
+    #                 label=f'y={a:.2f}·e^({b:.2f}·x)\nR²={r2:.2f}')
+    #         ax.set_title(f'{feature} vs Column Index')
+    #         ax.set_xlabel(feature)
+    #         ax.set_ylabel('Column Index')
+    #         ax.legend()
+    #         ax.grid(True)
 
-        for j in range(idx + 1, len(axes)):
-            fig.delaxes(axes[j])
+    #     for j in range(idx + 1, len(axes)):
+    #         fig.delaxes(axes[j])
 
-        plt.tight_layout()
-        plt.show()
-    else:
-        print("No valid exponential fits with R² > 0 were found.")
+    #     plt.tight_layout()
+    #     plt.show()
+    # else:
+    #     print("No valid exponential fits with R² > 0 were found.")
 
     result_df = pd.DataFrame(metrics)
     result_df = result_df.sort_values(by='R²', ascending=False).reset_index(drop=True)
@@ -794,32 +794,32 @@ def parameter_logarithmic_regression_evaluation(df3):
             metrics['BIC'].append(0)
 
     # Plotting
-    num_plots = len(plots)
-    if num_plots > 0:
-        cols = 3
-        rows = math.ceil(num_plots / cols)
-        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
-        axes = axes.flatten()
+    # num_plots = len(plots)
+    # if num_plots > 0:
+    #     cols = 3
+    #     rows = math.ceil(num_plots / cols)
+    #     fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+    #     axes = axes.flatten()
 
-        for idx, (feature, X, y, y_pred, a, b, r2) in enumerate(plots):
-            ax = axes[idx]
-            sorted_idx = np.argsort(X)
-            ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
-            ax.plot(X[sorted_idx], y_pred[sorted_idx], color='green',
-                    label=f'y={a:.2f} + {b:.2f}·ln(x)\nR²={r2:.2f}')
-            ax.set_title(f'{feature} vs Column Index')
-            ax.set_xlabel(feature)
-            ax.set_ylabel('Column Index')
-            ax.legend()
-            ax.grid(True)
+    #     for idx, (feature, X, y, y_pred, a, b, r2) in enumerate(plots):
+    #         ax = axes[idx]
+    #         sorted_idx = np.argsort(X)
+    #         ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
+    #         ax.plot(X[sorted_idx], y_pred[sorted_idx], color='green',
+    #                 label=f'y={a:.2f} + {b:.2f}·ln(x)\nR²={r2:.2f}')
+    #         ax.set_title(f'{feature} vs Column Index')
+    #         ax.set_xlabel(feature)
+    #         ax.set_ylabel('Column Index')
+    #         ax.legend()
+    #         ax.grid(True)
 
-        for j in range(idx + 1, len(axes)):
-            fig.delaxes(axes[j])
+    #     for j in range(idx + 1, len(axes)):
+    #         fig.delaxes(axes[j])
 
-        plt.tight_layout()
-        plt.show()
-    else:
-        print("No valid logarithmic fits with R² > 0 were found.")
+    #     plt.tight_layout()
+    #     plt.show()
+    # else:
+    #     print("No valid logarithmic fits with R² > 0 were found.")
 
     result_df = pd.DataFrame(metrics)
     result_df = result_df.sort_values(by='R²', ascending=False).reset_index(drop=True)
@@ -899,32 +899,32 @@ def parameter_allometric_regression_evaluation(df3):
             metrics['BIC'].append(0)
 
     # Plotting
-    num_plots = len(plots)
-    if num_plots > 0:
-        cols = 3
-        rows = math.ceil(num_plots / cols)
-        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
-        axes = axes.flatten()
+    # num_plots = len(plots)
+    # if num_plots > 0:
+    #     cols = 3
+    #     rows = math.ceil(num_plots / cols)
+    #     fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+    #     axes = axes.flatten()
 
-        for idx, (feature, X, y, y_pred, a, b, r2) in enumerate(plots):
-            ax = axes[idx]
-            sorted_idx = np.argsort(X)
-            ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
-            ax.plot(X[sorted_idx], y_pred[sorted_idx], color='purple',
-                    label=f'y={a:.2f}·x^{b:.2f}\nR²={r2:.2f}')
-            ax.set_title(f'{feature} vs Column Index')
-            ax.set_xlabel(feature)
-            ax.set_ylabel('Column Index')
-            ax.legend()
-            ax.grid(True)
+    #     for idx, (feature, X, y, y_pred, a, b, r2) in enumerate(plots):
+    #         ax = axes[idx]
+    #         sorted_idx = np.argsort(X)
+    #         ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
+    #         ax.plot(X[sorted_idx], y_pred[sorted_idx], color='purple',
+    #                 label=f'y={a:.2f}·x^{b:.2f}\nR²={r2:.2f}')
+    #         ax.set_title(f'{feature} vs Column Index')
+    #         ax.set_xlabel(feature)
+    #         ax.set_ylabel('Column Index')
+    #         ax.legend()
+    #         ax.grid(True)
 
-        for j in range(idx + 1, len(axes)):
-            fig.delaxes(axes[j])
+    #     for j in range(idx + 1, len(axes)):
+    #         fig.delaxes(axes[j])
 
-        plt.tight_layout()
-        plt.show()
-    else:
-        print("No valid allometric (power law) fits with R² > 0 were found.")
+    #     plt.tight_layout()
+    #     plt.show()
+    # else:
+    #     print("No valid allometric (power law) fits with R² > 0 were found.")
 
     result_df = pd.DataFrame(metrics)
     result_df = result_df.sort_values(by='R²', ascending=False).reset_index(drop=True)
@@ -1008,30 +1008,30 @@ def parameter_quadratic_regression_evaluation(df3):
             metrics['AIC'].append(0)
             metrics['BIC'].append(0)
 
-    if len(plots) > 0:
-        cols = 3
-        rows = math.ceil(len(plots) / cols)
-        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
-        axes = axes.flatten()
+    # if len(plots) > 0:
+    #     cols = 3
+    #     rows = math.ceil(len(plots) / cols)
+    #     fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+    #     axes = axes.flatten()
 
-        for idx, (feature, X, y, y_pred, a, b, c, r2) in enumerate(plots):
-            ax = axes[idx]
-            sorted_idx = np.argsort(X)
-            ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
-            ax.plot(X[sorted_idx], y_pred[sorted_idx], color='green',
-                    label=f'y={a:.2f}x²+{b:.2f}x+{c:.2f}\nR²={r2:.2f}')
-            ax.set_title(f'{feature} vs Column Index')
-            ax.set_xlabel(feature)
-            ax.set_ylabel('Column Index')
-            ax.legend()
-            ax.grid(True)
+    #     for idx, (feature, X, y, y_pred, a, b, c, r2) in enumerate(plots):
+    #         ax = axes[idx]
+    #         sorted_idx = np.argsort(X)
+    #         ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
+    #         ax.plot(X[sorted_idx], y_pred[sorted_idx], color='green',
+    #                 label=f'y={a:.2f}x²+{b:.2f}x+{c:.2f}\nR²={r2:.2f}')
+    #         ax.set_title(f'{feature} vs Column Index')
+    #         ax.set_xlabel(feature)
+    #         ax.set_ylabel('Column Index')
+    #         ax.legend()
+    #         ax.grid(True)
 
-        for j in range(idx + 1, len(axes)):
-            fig.delaxes(axes[j])
-        plt.tight_layout()
-        plt.show()
-    else:
-        print("No valid quadratic fits with R² > 0 were found.")
+    #     for j in range(idx + 1, len(axes)):
+    #         fig.delaxes(axes[j])
+    #     plt.tight_layout()
+    #     plt.show()
+    # else:
+    #     print("No valid quadratic fits with R² > 0 were found.")
 
     return pd.DataFrame(metrics).sort_values(by='R²', ascending=False).reset_index(drop=True)
 
@@ -1116,30 +1116,30 @@ def parameter_cubic_regression_evaluation(df3):
             metrics['AIC'].append(0)
             metrics['BIC'].append(0)
 
-    if len(plots) > 0:
-        cols = 3
-        rows = math.ceil(len(plots) / cols)
-        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
-        axes = axes.flatten()
+    # if len(plots) > 0:
+    #     cols = 3
+    #     rows = math.ceil(len(plots) / cols)
+    #     fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+    #     axes = axes.flatten()
 
-        for idx, (feature, X, y, y_pred, a, b, c, d, r2) in enumerate(plots):
-            ax = axes[idx]
-            sorted_idx = np.argsort(X)
-            ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
-            ax.plot(X[sorted_idx], y_pred[sorted_idx], color='orange',
-                    label=f'y={a:.2f}x³+{b:.2f}x²+{c:.2f}x+{d:.2f}\nR²={r2:.2f}')
-            ax.set_title(f'{feature} vs Column Index')
-            ax.set_xlabel(feature)
-            ax.set_ylabel('Column Index')
-            ax.legend()
-            ax.grid(True)
+    #     for idx, (feature, X, y, y_pred, a, b, c, d, r2) in enumerate(plots):
+    #         ax = axes[idx]
+    #         sorted_idx = np.argsort(X)
+    #         ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
+    #         ax.plot(X[sorted_idx], y_pred[sorted_idx], color='orange',
+    #                 label=f'y={a:.2f}x³+{b:.2f}x²+{c:.2f}x+{d:.2f}\nR²={r2:.2f}')
+    #         ax.set_title(f'{feature} vs Column Index')
+    #         ax.set_xlabel(feature)
+    #         ax.set_ylabel('Column Index')
+    #         ax.legend()
+    #         ax.grid(True)
 
-        for j in range(idx + 1, len(axes)):
-            fig.delaxes(axes[j])
-        plt.tight_layout()
-        plt.show()
-    else:
-        print("No valid cubic fits with R² > 0 were found.")
+    #     for j in range(idx + 1, len(axes)):
+    #         fig.delaxes(axes[j])
+    #     plt.tight_layout()
+    #     plt.show()
+    # else:
+    #     print("No valid cubic fits with R² > 0 were found.")
 
     return pd.DataFrame(metrics).sort_values(by='R²', ascending=False).reset_index(drop=True)
 
@@ -1196,31 +1196,31 @@ def parameter_sigmoidal_regression_evaluation(df3):
             for key in metrics:
                 metrics[key].append(0 if key != 'Feature' else feature)
 
-    if plots:
-        cols = 3
-        rows = math.ceil(len(plots) / cols)
-        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
-        axes = axes.flatten()
+    # if plots:
+    #     cols = 3
+    #     rows = math.ceil(len(plots) / cols)
+    #     fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+    #     axes = axes.flatten()
 
-        for idx, (feature, X, y, y_pred, L, k, x0, r2) in enumerate(plots):
-            ax = axes[idx]
-            sorted_idx = np.argsort(X)
-            ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
-            ax.plot(X[sorted_idx], y_pred[sorted_idx], color='green',
-                    label=f'y={L:.2f}/(1+e^(-{k:.2f}(x-{x0:.2f})))\nR²={r2:.2f}')
-            ax.set_title(f'{feature} vs Column Index')
-            ax.set_xlabel(feature)
-            ax.set_ylabel('Column Index')
-            ax.legend()
-            ax.grid(True)
+    #     for idx, (feature, X, y, y_pred, L, k, x0, r2) in enumerate(plots):
+    #         ax = axes[idx]
+    #         sorted_idx = np.argsort(X)
+    #         ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
+    #         ax.plot(X[sorted_idx], y_pred[sorted_idx], color='green',
+    #                 label=f'y={L:.2f}/(1+e^(-{k:.2f}(x-{x0:.2f})))\nR²={r2:.2f}')
+    #         ax.set_title(f'{feature} vs Column Index')
+    #         ax.set_xlabel(feature)
+    #         ax.set_ylabel('Column Index')
+    #         ax.legend()
+    #         ax.grid(True)
 
-        for j in range(idx + 1, len(axes)):
-            fig.delaxes(axes[j])
+    #     for j in range(idx + 1, len(axes)):
+    #         fig.delaxes(axes[j])
 
-        plt.tight_layout()
-        plt.show()
-    else:
-        print("No valid sigmoidal fits with R² > 0 were found.")
+    #     plt.tight_layout()
+    #     plt.show()
+    # else:
+    #     print("No valid sigmoidal fits with R² > 0 were found.")
 
     return pd.DataFrame(metrics).sort_values(by='R²', ascending=False).reset_index(drop=True)
 
@@ -1277,31 +1277,31 @@ def parameter_gaussian_regression_evaluation(df3):
             for key in metrics:
                 metrics[key].append(0 if key != 'Feature' else feature)
 
-    if plots:
-        cols = 3
-        rows = math.ceil(len(plots) / cols)
-        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
-        axes = axes.flatten()
+    # if plots:
+    #     cols = 3
+    #     rows = math.ceil(len(plots) / cols)
+    #     fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+    #     axes = axes.flatten()
 
-        for idx, (feature, X, y, y_pred, a, b, c, r2) in enumerate(plots):
-            ax = axes[idx]
-            sorted_idx = np.argsort(X)
-            ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
-            ax.plot(X[sorted_idx], y_pred[sorted_idx], color='red',
-                    label=f'y={a:.2f}·exp(-((x-{b:.2f})²)/(2·{c:.2f}²))\nR²={r2:.2f}')
-            ax.set_title(f'{feature} vs Column Index')
-            ax.set_xlabel(feature)
-            ax.set_ylabel('Column Index')
-            ax.legend()
-            ax.grid(True)
+    #     for idx, (feature, X, y, y_pred, a, b, c, r2) in enumerate(plots):
+    #         ax = axes[idx]
+    #         sorted_idx = np.argsort(X)
+    #         ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
+    #         ax.plot(X[sorted_idx], y_pred[sorted_idx], color='red',
+    #                 label=f'y={a:.2f}·exp(-((x-{b:.2f})²)/(2·{c:.2f}²))\nR²={r2:.2f}')
+    #         ax.set_title(f'{feature} vs Column Index')
+    #         ax.set_xlabel(feature)
+    #         ax.set_ylabel('Column Index')
+    #         ax.legend()
+    #         ax.grid(True)
 
-        for j in range(idx + 1, len(axes)):
-            fig.delaxes(axes[j])
+    #     for j in range(idx + 1, len(axes)):
+    #         fig.delaxes(axes[j])
 
-        plt.tight_layout()
-        plt.show()
-    else:
-        print("No valid Gaussian fits with R² > 0 were found.")
+    #     plt.tight_layout()
+    #     plt.show()
+    # else:
+    #     print("No valid Gaussian fits with R² > 0 were found.")
 
     return pd.DataFrame(metrics).sort_values(by='R²', ascending=False).reset_index(drop=True)
 
@@ -1338,12 +1338,19 @@ def evaluate_best_curve(df3):
     best_models = []
     plot_data = []
 
+    # Copy models dictionary so we don't mutate the global one
+    model_dict = models.copy()
+
+    # Conditionally remove Cubic model if the DataFrame is df4
+    if df3 is df4 and 'Cubic' in model_dict:
+        del model_dict['Cubic']
+    
     for feature in features:
         X = df3[feature].values
         best_r2 = -np.inf
         best_result = None
 
-        for model_name, (func, num_params) in models.items():
+        for model_name, (func, num_params) in model_dict.items():
             # Skip invalid domains
             if model_name in ['Logarithmic', 'Exponential', 'Allometric'] and (np.any(X <= 0)):
                 continue
@@ -1409,13 +1416,120 @@ def evaluate_best_curve(df3):
     return pd.DataFrame(best_models).sort_values(by='R²', ascending=False).reset_index(drop=True)
 
 
+def evaluate_models_with_visualization(df3, df4):
+    target = 'Column Index'
+    features = ['Average R', 'Average G', 'Average B', 'X', 'Y', 'Z',
+                'L', 'A', 'B', 'H', 'S', 'V', 'Grayscale', 'Delta E']
 
+    results = []
+    n_raw = len(df3)
+    
+    # Create model dict excluding Cubic for df4
+    model_dict = models.copy()
+    # if 'Cubic' in model_dict:
+    #     del model_dict['Cubic']
 
+    best_results = []
 
+    for feature in features:
+        X_train = df4[feature].values
+        y_train = df4[target].values
 
+        X_test = df3[feature].values
+        y_test = df3[target].values
 
+        if np.any(X_train <= 0):
+            domain_filtered_models = {k: v for k, v in model_dict.items()
+                                      if k not in ['Logarithmic', 'Exponential', 'Allometric']}
+        else:
+            domain_filtered_models = model_dict
 
+        best_rmse = float('inf')
+        best_result = None
 
+        for model_name, (func, num_params) in domain_filtered_models.items():
+            try:
+                popt, _ = curve_fit(func, X_train, y_train, maxfev=10000)
+                y_pred_test = func(X_test, *popt)
+
+                residuals = y_test - y_pred_test
+                sse = np.sum(residuals ** 2)
+                rmse = np.sqrt(mean_squared_error(y_test, y_pred_test))
+                mae = mean_absolute_error(y_test, y_pred_test)
+                r2 = r2_score(y_test, y_pred_test)
+                aic = n_raw * np.log(sse / n_raw) + 2 * num_params
+                bic = n_raw * np.log(sse / n_raw) + num_params * np.log(n_raw)
+
+                if rmse < best_rmse:
+                    best_rmse = rmse
+                    best_result = {
+                        'Feature': feature,
+                        'Model': model_name,
+                        'Params': popt,
+                        'R²': r2,
+                        'RMSE': rmse,
+                        'MAE': mae,
+                        'AIC': aic,
+                        'BIC': bic,
+                        'X_train': X_train,
+                        'y_train': y_train,
+                        'X_test': X_test,
+                        'y_test': y_test,
+                        'y_pred_test': y_pred_test,
+                        'Func': func
+                    }
+
+            except Exception:
+                continue
+
+        if best_result:
+            best_results.append(best_result)
+
+    # Plotting
+    if best_results:
+        cols = 3
+        rows = math.ceil(len(best_results) / cols)
+        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+        axes = axes.flatten()
+
+        for idx, res in enumerate(best_results):
+            ax = axes[idx]
+            X_train, y_train = res['X_train'], res['y_train']
+            X_test, y_test, y_pred_test = res['X_test'], res['y_test'], res['y_pred_test']
+            func = res['Func']
+            params = res['Params']
+
+            x_curve = np.linspace(min(min(X_train), min(X_test)), max(max(X_train), max(X_test)), 300)
+            y_curve = func(x_curve, *params)
+
+            ax.scatter(X_test, y_test, color='gray', alpha=0.4, label='Test Points (df3)')
+            ax.scatter(X_train, y_train, color='green', marker='x', s=60, label='Train Points (df4)')
+            ax.plot(x_curve, y_curve, color='blue', label=f"Fit: {res['Model']}\nR²={res['R²']:.2f}")
+            ax.set_title(f"{res['Feature']} vs Column Index")
+            ax.set_xlabel(res['Feature'])
+            ax.set_ylabel('Column Index')
+            ax.grid(True)
+            ax.legend()
+
+        for j in range(idx + 1, len(axes)):
+            fig.delaxes(axes[j])
+
+        plt.tight_layout()
+        plt.show()
+
+    # Return result summary
+    summary_df = pd.DataFrame([{
+        'Feature': res['Feature'],
+        'Model': res['Model'],
+        'R²': res['R²'],
+        'RMSE': res['RMSE'],
+        'MAE': res['MAE'],
+        'AIC': res['AIC'],
+        'BIC': res['BIC'],
+        'Params': res['Params']
+    } for res in best_results])
+
+    return summary_df.sort_values(by='RMSE').reset_index(drop=True)
 
 
 
@@ -1648,12 +1762,12 @@ if __name__ == "__main__":
     print()
     print()
     
-    # df4, correlation_stats, ranked_params = prepare_correlation_analysis(df3, max_experiment_number=4)
+    df4, correlation_stats, ranked_params = prepare_correlation_analysis(df3, max_experiment_number=4)
 
-    # print(" ----------------------------------------------------- Data Frame:  df4  -----------------------------------------------------")
-    # print(df4)
-    # print()
-    # print()
+    print(" ----------------------------------------------------- Data Frame:  df4  -----------------------------------------------------")
+    print(df4)
+    print()
+    print()
     
     # print("\nCorrelation Statistics (ranked):")
     # print(correlation_stats)
@@ -1760,5 +1874,16 @@ if __name__ == "__main__":
     print(" ----------------------------------------------------- Data Frame:  final_param_evaluation -----------------------------------------------------")
     result_df = evaluate_best_curve(df3)
     print(result_df)
+    print()
+    print()
+    
+    print(" ----------------------------------------------------- Data Frame:  df4_final_param_evaluation -----------------------------------------------------")
+    result_df = evaluate_best_curve(df4)
+    print(result_df)
+    print()
+    print()
+    
+    print(" ----------------------------------------------------- Data Frame:  df4_model_and_df3_testing -----------------------------------------------------")
 
-0.933579
+    summary = evaluate_models_with_visualization(df3, df4)
+    print(summary)
