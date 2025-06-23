@@ -489,6 +489,7 @@ def add_experiment_column(df2, total_experiments, cols_per_experiment):
 
     return df3
 
+
 def prepare_correlation_analysis(df3, max_experiment_number):
     # Step 1: Filter by max experiment number
     df_filtered = df3[df3["Experiment"] <= max_experiment_number].copy()
@@ -1196,31 +1197,31 @@ def parameter_sigmoidal_regression_evaluation(df3):
             for key in metrics:
                 metrics[key].append(0 if key != 'Feature' else feature)
 
-    # if plots:
-    #     cols = 3
-    #     rows = math.ceil(len(plots) / cols)
-    #     fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
-    #     axes = axes.flatten()
+    if plots:
+        cols = 3
+        rows = math.ceil(len(plots) / cols)
+        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+        axes = axes.flatten()
 
-    #     for idx, (feature, X, y, y_pred, L, k, x0, r2) in enumerate(plots):
-    #         ax = axes[idx]
-    #         sorted_idx = np.argsort(X)
-    #         ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
-    #         ax.plot(X[sorted_idx], y_pred[sorted_idx], color='green',
-    #                 label=f'y={L:.2f}/(1+e^(-{k:.2f}(x-{x0:.2f})))\nR²={r2:.2f}')
-    #         ax.set_title(f'{feature} vs Column Index')
-    #         ax.set_xlabel(feature)
-    #         ax.set_ylabel('Column Index')
-    #         ax.legend()
-    #         ax.grid(True)
+        for idx, (feature, X, y, y_pred, L, k, x0, r2) in enumerate(plots):
+            ax = axes[idx]
+            sorted_idx = np.argsort(X)
+            ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
+            ax.plot(X[sorted_idx], y_pred[sorted_idx], color='green',
+                    label=f'y={L:.2f}/(1+e^(-{k:.2f}(x-{x0:.2f})))\nR²={r2:.2f}')
+            ax.set_title(f'{feature} vs Column Index')
+            ax.set_xlabel(feature)
+            ax.set_ylabel('Column Index')
+            ax.legend()
+            ax.grid(True)
 
-    #     for j in range(idx + 1, len(axes)):
-    #         fig.delaxes(axes[j])
+        for j in range(idx + 1, len(axes)):
+            fig.delaxes(axes[j])
 
-    #     plt.tight_layout()
-    #     plt.show()
-    # else:
-    #     print("No valid sigmoidal fits with R² > 0 were found.")
+        plt.tight_layout()
+        plt.show()
+    else:
+        print("No valid sigmoidal fits with R² > 0 were found.")
 
     return pd.DataFrame(metrics).sort_values(by='R²', ascending=False).reset_index(drop=True)
 
@@ -1277,31 +1278,31 @@ def parameter_gaussian_regression_evaluation(df3):
             for key in metrics:
                 metrics[key].append(0 if key != 'Feature' else feature)
 
-    # if plots:
-    #     cols = 3
-    #     rows = math.ceil(len(plots) / cols)
-    #     fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
-    #     axes = axes.flatten()
+    if plots:
+        cols = 3
+        rows = math.ceil(len(plots) / cols)
+        fig, axes = plt.subplots(rows, cols, figsize=(6 * cols, 5 * rows))
+        axes = axes.flatten()
 
-    #     for idx, (feature, X, y, y_pred, a, b, c, r2) in enumerate(plots):
-    #         ax = axes[idx]
-    #         sorted_idx = np.argsort(X)
-    #         ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
-    #         ax.plot(X[sorted_idx], y_pred[sorted_idx], color='red',
-    #                 label=f'y={a:.2f}·exp(-((x-{b:.2f})²)/(2·{c:.2f}²))\nR²={r2:.2f}')
-    #         ax.set_title(f'{feature} vs Column Index')
-    #         ax.set_xlabel(feature)
-    #         ax.set_ylabel('Column Index')
-    #         ax.legend()
-    #         ax.grid(True)
+        for idx, (feature, X, y, y_pred, a, b, c, r2) in enumerate(plots):
+            ax = axes[idx]
+            sorted_idx = np.argsort(X)
+            ax.scatter(X, y, color='gray', alpha=0.5, label='Actual')
+            ax.plot(X[sorted_idx], y_pred[sorted_idx], color='red',
+                    label=f'y={a:.2f}·exp(-((x-{b:.2f})²)/(2·{c:.2f}²))\nR²={r2:.2f}')
+            ax.set_title(f'{feature} vs Column Index')
+            ax.set_xlabel(feature)
+            ax.set_ylabel('Column Index')
+            ax.legend()
+            ax.grid(True)
 
-    #     for j in range(idx + 1, len(axes)):
-    #         fig.delaxes(axes[j])
+        for j in range(idx + 1, len(axes)):
+            fig.delaxes(axes[j])
 
-    #     plt.tight_layout()
-    #     plt.show()
-    # else:
-    #     print("No valid Gaussian fits with R² > 0 were found.")
+        plt.tight_layout()
+        plt.show()
+    else:
+        print("No valid Gaussian fits with R² > 0 were found.")
 
     return pd.DataFrame(metrics).sort_values(by='R²', ascending=False).reset_index(drop=True)
 
@@ -1530,7 +1531,6 @@ def evaluate_models_with_visualization(df3, df4):
     } for res in best_results])
 
     return summary_df.sort_values(by='RMSE').reset_index(drop=True)
-
 
 
 def groupwise_r2(df, conc='Column Index'):
@@ -1887,3 +1887,5 @@ if __name__ == "__main__":
 
     summary = evaluate_models_with_visualization(df3, df4)
     print(summary)
+    print()
+    print()
