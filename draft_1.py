@@ -48,7 +48,7 @@ def detect_circles_yolo(image_path, rows, cols, api_key, model_id):
     original_image = cv2.imread(image_path)
     if original_image is None:
         print("Error: Could not load image.")
-        return []
+        return [], pd.DataFrame()
 
     # Run inference
     result = client.infer(image_path, model_id=model_id)
